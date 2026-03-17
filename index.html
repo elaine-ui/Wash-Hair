@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人健康记录工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 登录/注册界面 -->
+    <div id="auth-container" class="container auth-container">
+        <h1>个人健康记录工具</h1>
+        <div class="auth-form">
+            <div class="auth-tabs">
+                <button id="login-tab" class="auth-tab active">登录</button>
+                <button id="register-tab" class="auth-tab">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <div id="login-form" class="form-content">
+                <div class="form-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                <label for="login-password">密码</label>
+                <div class="password-input-container">
+                    <input type="password" id="login-password" placeholder="请输入密码">
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('login-password')">👁️</button>
+                </div>
+            </div>
+                <div class="login-options">
+                    <button id="forgot-password-btn">忘记密码？</button>
+                    <button id="phone-login-option">手机验证码登录</button>
+                </div>
+                <button id="login-btn" class="auth-btn">登录</button>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div id="register-form" class="form-content" style="display: none;">
+                <div class="form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                <label for="register-password">密码</label>
+                <div class="password-input-container">
+                    <input type="password" id="register-password" placeholder="请输入密码">
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('register-password')">👁️</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="register-confirm-password">确认密码</label>
+                <div class="password-input-container">
+                    <input type="password" id="register-confirm-password" placeholder="请再次输入密码">
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('register-confirm-password')">👁️</button>
+                </div>
+            </div>
+                <div class="form-group">
+                    <label for="register-phone">手机号</label>
+                    <input type="tel" id="register-phone" placeholder="请输入手机号（选填）">
+                </div>
+                <button id="register-btn" class="auth-btn">注册</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主应用界面 -->
+    <div id="app-container" class="container" style="display: none;">
+        <div class="user-header">
+            <h1>个人健康记录工具</h1>
+            <div class="user-info">
+                <span id="current-user"></span>
+                <button id="friends-btn">好友</button>
+                <button id="settings-btn">设置</button>
+                <button id="logout-btn">退出登录</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="wash-hair-btn" class="action-btn wash-hair">记录洗头</button>
+            <button id="bowel-btn" class="action-btn bowel">记录排便</button>
+        </div>
+        
+        <div class="history-section">
+            <h2>历史记录</h2>
+            <div id="history-list" class="history-list"></div>
+        </div>
+        
+        <div class="stats-section">
+            <h2>统计信息</h2>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-label">洗头次数</span>
+                    <span id="wash-hair-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">排便次数</span>
+                    <span id="bowel-count" class="stat-value">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="calendar-section">
+            <h2>日历视图</h2>
+            <div class="calendar-controls">
+                <button id="prev-month">上个月</button>
+                <h3 id="current-month"></h3>
+                <button id="next-month">下个月</button>
+            </div>
+            <div id="calendar" class="calendar"></div>
+        </div>
+    </div>
+    
+    <!-- 设置界面 -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>设置</h2>
+                <button id="close-settings">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>账号信息</h3>
+                    <div class="setting-item">
+                        <label>用户名</label>
+                        <span id="settings-username"></span>
+                    </div>
+                    <div class="setting-item">
+                        <label>密码</label>
+                        <div class="password-container">
+                            <span id="settings-password" class="password-hidden"></span>
+                            <button id="toggle-password">显示</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label>手机号</label>
+                        <span id="settings-phone"></span>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>安全设置</h3>
+                    <button id="change-password-btn">修改密码</button>
+                    <button id="phone-verification-btn">绑定手机号</button>
+                </div>
+                <div class="settings-section">
+                    <h3>数据管理</h3>
+                    <button id="delete-all-records-btn">一键删除所有记录</button>
+                    <button id="delete-account-btn">注销用户</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 找回密码界面 -->
+    <div id="forgot-password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>找回密码</h2>
+                <button class="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="forgot-username">用户名</label>
+                    <input type="text" id="forgot-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="forgot-phone">手机号</label>
+                    <input type="tel" id="forgot-phone" placeholder="请输入绑定的手机号">
+                </div>
+                <div class="form-group">
+                    <label for="forgot-code">验证码</label>
+                    <div class="code-input">
+                        <input type="text" id="forgot-code" placeholder="请输入验证码">
+                        <button id="send-code-btn">发送验证码</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                <label for="forgot-new-password">新密码</label>
+                <div class="password-input-container">
+                    <input type="password" id="forgot-new-password" placeholder="请输入新密码">
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('forgot-new-password')">👁️</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="forgot-confirm-password">确认新密码</label>
+                <div class="password-input-container">
+                    <input type="password" id="forgot-confirm-password" placeholder="请再次输入新密码">
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('forgot-confirm-password')">👁️</button>
+                </div>
+            </div>
+                <button id="reset-password-btn" class="auth-btn">重置密码</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 手机验证码登录界面 -->
+    <div id="phone-login-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>手机验证码登录</h2>
+                <button class="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="phone-login-phone">手机号</label>
+                    <input type="tel" id="phone-login-phone" placeholder="请输入手机号">
+                </div>
+                <div class="form-group">
+                    <label for="phone-login-code">验证码</label>
+                    <div class="code-input">
+                        <input type="text" id="phone-login-code" placeholder="请输入验证码">
+                        <button id="phone-login-send-code">发送验证码</button>
+                    </div>
+                </div>
+                <button id="phone-login-btn" class="auth-btn">登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 日期记录详情界面 -->
+    <div id="day-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="day-details-title">2024年1月1日 记录</h2>
+                <button class="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="day-events-list" id="day-events-list">
+                    <!-- 当天记录将显示在这里 -->
+                </div>
+                <div class="add-event-section">
+                    <h3>添加记录</h3>
+                    <div class="form-group">
+                        <label for="event-type">记录类型</label>
+                        <select id="event-type">
+                            <option value="wash-hair">洗头</option>
+                            <option value="bowel">排便</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-time">时间</label>
+                        <input type="time" id="event-time" value="12:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="event-mood">心情</label>
+                        <input type="text" id="event-mood" placeholder="请输入当时的心情（选填）">
+                    </div>
+                    <button id="add-event-btn" class="auth-btn">添加记录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 好友界面 -->
+    <div id="friends-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>好友</h2>
+                <button class="close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="friends-section">
+                    <h3>添加好友</h3>
+                    <div class="form-group">
+                        <input type="text" id="add-friend-username" placeholder="请输入用户名">
+                        <button id="add-friend-btn">添加</button>
+                    </div>
+                </div>
+                <div class="friends-section">
+                    <h3>我的好友</h3>
+                    <div id="friends-list" class="friends-list"></div>
+                </div>
+                <div class="friends-section">
+                    <h3>好友请求</h3>
+                    <div id="friend-requests" class="friend-requests"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 聊天界面 -->
+    <div id="chat-modal" class="modal">
+        <div class="modal-content chat-modal-content">
+            <div class="modal-header">
+                <h2 id="chat-friend-name"></h2>
+                <button class="close-modal">×</button>
+            </div>
+            <div class="chat-body">
+                <div id="chat-messages" class="chat-messages"></div>
+                <div class="chat-input-container">
+                    <input type="text" id="chat-input" placeholder="输入消息...">
+                    <button id="send-message-btn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
